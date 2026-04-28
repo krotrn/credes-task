@@ -1,4 +1,4 @@
-import { platformRules } from "./platform.rules";
+import { platformRules } from "./platform.rules.js";
 
 export function buildSystemPrompt() {
   return (

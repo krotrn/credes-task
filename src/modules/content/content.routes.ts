@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { authMiddleware } from "../../middleware/auth.middleware";
-import { validateBody } from "../../middleware/validate.middleware";
-import { generateSchema } from "./content.schemas";
-import { generateContent } from "./content.controller";
+import { authMiddleware } from "../../middleware/auth.middleware.js";
+import { validateBody } from "../../middleware/validate.middleware.js";
+import { generateSchema } from "./content.schemas.js";
+import { generateContent } from "./content.controller.js";
 
 export const contentRoutes = Router();
 

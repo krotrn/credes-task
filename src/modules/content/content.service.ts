@@ -1,10 +1,10 @@
 import OpenAI from "openai";
 import Anthropic from "@anthropic-ai/sdk";
-import { prisma } from "../../config/prisma";
-import { env } from "../../config/env";
-import { decrypt } from "../../lib/crypto";
-import { ApiError } from "../../lib/errors";
-import { buildSystemPrompt } from "./prompts/system.prompt";
+import { prisma } from "../../config/prisma.js";
+import { env } from "../../config/env.js";
+import { decrypt } from "../../lib/crypto.js";
+import { ApiError } from "../../lib/errors.js";
+import { buildSystemPrompt } from "./prompts/system.prompt.js";
 
 interface GenerateInput {
   idea: string;
@@ -21,6 +21,7 @@ function buildUserPrompt(input: GenerateInput) {
     `Post type: ${input.post_type}\n` +
     `Platforms: ${input.platforms.join(", ")}\n` +
     `Tone: ${input.tone}\n` +
+    `LinkedIn tone must always be professional.\n` +
     `Language: ${input.language}\n` +
     `Return JSON only with keys for each platform.`
   );
@@ -46,7 +47,7 @@ function ensureTwitter(content: string, hashtags: string[] | undefined) {
       "Twitter content exceeds 280 chars",
     );
   }
-  if (hashtags && (hashtags.length < 2 || hashtags.length > 3)) {
+  if (!hashtags || hashtags.length < 2 || hashtags.length > 3) {
     throw new ApiError(
       400,
       "TWITTER_HASHTAGS",
@@ -63,7 +64,7 @@ function ensureLinkedIn(content: string, hashtags: string[] | undefined) {
       "LinkedIn content must be 800-1300 chars",
     );
   }
-  if (hashtags && (hashtags.length < 3 || hashtags.length > 5)) {
+  if (!hashtags || hashtags.length < 3 || hashtags.length > 5) {
     throw new ApiError(
       400,
       "LINKEDIN_HASHTAGS",
@@ -73,7 +74,7 @@ function ensureLinkedIn(content: string, hashtags: string[] | undefined) {
 }
 
 function ensureInstagram(hashtags: string[] | undefined) {
-  if (hashtags && (hashtags.length < 10 || hashtags.length > 15)) {
+  if (!hashtags || hashtags.length < 10 || hashtags.length > 15) {
     throw new ApiError(
       400,
       "INSTAGRAM_HASHTAGS",

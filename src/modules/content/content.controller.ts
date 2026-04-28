@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
-import { sendSuccess } from "../../lib/response";
-import { generate } from "./content.service";
+import { sendSuccess } from "../../lib/response.js";
+import { generate } from "./content.service.js";
 
 export async function generateContent(
   req: Request,
