@@ -1,5 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/client"
 }
 
 datasource db {
@@ -14,6 +15,7 @@ model User {
   bio             String?
   defaultTone     String   @default("professional") @map("default_tone")
   defaultLanguage String   @default("en") @map("default_language")
+  telegramChatId  String?  @unique @map("telegram_chat_id")
   createdAt       DateTime @default(now()) @map("created_at")
 
   refreshTokens  RefreshToken[]
