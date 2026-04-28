@@ -2,13 +2,13 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 
-import { errorMiddleware } from "./middleware/error.middleware";
-import { authRoutes } from "./modules/auth/auth.routes";
-import { userRoutes } from "./modules/user/user.routes";
-import { contentRoutes } from "./modules/content/content.routes";
-import { postsRoutes } from "./modules/posts/posts.routes";
-import { botRoutes } from "./modules/bot/bot.routes";
-import { dashboardRoutes } from "./modules/dashboard/dashboard.routes";
+import { errorMiddleware } from "./middleware/error.middleware.js";
+import { authRoutes } from "./modules/auth/auth.routes.js";
+import { userRoutes } from "./modules/user/user.routes.js";
+import { contentRoutes } from "./modules/content/content.routes.js";
+import { postsRoutes } from "./modules/posts/posts.routes.js";
+import { botRoutes } from "./modules/bot/bot.routes.js";
+import { dashboardRoutes } from "./modules/dashboard/dashboard.routes.js";
 
 export const app = express();
 
