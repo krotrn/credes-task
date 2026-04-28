@@ -1,6 +1,6 @@
-import { prisma } from "../../config/prisma";
-import { ApiError } from "../../lib/errors";
-import { POSTLY_BACKOFF, publishQueues, Platform } from "../../queue/queue";
+import { prisma } from "../../config/prisma.js";
+import { ApiError } from "../../lib/errors.js";
+import { POSTLY_BACKOFF, publishQueues, Platform } from "../../queue/queue.js";
 
 function buildJobOptions() {
   return { attempts: 3, backoff: { type: POSTLY_BACKOFF } };
@@ -83,6 +83,7 @@ async function createPost(
           platformPostId: row.id,
           userId,
           content: row.content,
+          hashtags: generated[row.platform]?.hashtags,
         }),
       ),
     );
@@ -115,6 +116,15 @@ export async function listPostsForUser(
   }
   if (query.platform) {
     where.platformPosts = { some: { platform: query.platform } };
+  }
+  if (query.from || query.to) {
+    where.createdAt = {};
+    if (query.from) {
+      where.createdAt.gte = new Date(query.from as string);
+    }
+    if (query.to) {
+      where.createdAt.lte = new Date(query.to as string);
+    }
   }
 
   const [items, total] = await Promise.all([
@@ -179,8 +189,14 @@ export async function cancelScheduledPost(userId: string, postId: string) {
     throw new ApiError(400, "ALREADY_PUBLISHED", "Post already published");
   }
 
-  await prisma.post.update({
-    where: { id: postId },
-    data: { status: "cancelled" },
-  });
+  await prisma.$transaction([
+    prisma.post.update({
+      where: { id: postId },
+      data: { status: "cancelled" },
+    }),
+    prisma.platformPost.updateMany({
+      where: { postId, status: "queued" },
+      data: { status: "cancelled" },
+    }),
+  ]);
 }

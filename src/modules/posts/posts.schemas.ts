@@ -14,9 +14,9 @@ export const publishSchema = z.object({
   tone: z.string(),
   language: z.string().default("en"),
   model: z.string(),
-  generated_content: z.record(contentSchema),
+  generated_content: z.record(z.string(), contentSchema),
 });
 
 export const scheduleSchema = publishSchema.extend({
-  publish_at: z.string().datetime(),
+  publish_at: z.iso.datetime(),
 });

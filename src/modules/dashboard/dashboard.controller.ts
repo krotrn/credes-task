@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
-import { sendSuccess } from "../../lib/response";
-import { getDashboardStats } from "./dashboard.service";
+import { sendSuccess } from "../../lib/response.js";
+import { getDashboardStats } from "./dashboard.service.js";
 
 export async function getStats(
   req: Request,

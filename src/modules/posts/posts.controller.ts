@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { sendSuccess } from "../../lib/response";
+import { sendSuccess } from "../../lib/response.js";
 import {
   cancelScheduledPost,
   getPostById,
@@ -7,7 +7,7 @@ import {
   publishNow,
   retryFailedPlatforms,
   scheduleForLater,
-} from "./posts.service";
+} from "./posts.service.js";
 
 export async function publishPost(
   req: Request,
@@ -50,7 +50,7 @@ export async function listPosts(
 
 export async function getPost(req: Request, res: Response, next: NextFunction) {
   try {
-    const data = await getPostById(req.user!.id, req.params.id);
+    const data = await getPostById(req.user!.id, req.params.id as string);
     return sendSuccess(res, data);
   } catch (err) {
     return next(err);
@@ -63,7 +63,7 @@ export async function retryPost(
   next: NextFunction,
 ) {
   try {
-    const data = await retryFailedPlatforms(req.user!.id, req.params.id);
+    const data = await retryFailedPlatforms(req.user!.id, req.params.id as string);
     return sendSuccess(res, data);
   } catch (err) {
     return next(err);
@@ -76,7 +76,7 @@ export async function cancelPost(
   next: NextFunction,
 ) {
   try {
-    await cancelScheduledPost(req.user!.id, req.params.id);
+    await cancelScheduledPost(req.user!.id, req.params.id as string);
     return sendSuccess(res, { cancelled: true });
   } catch (err) {
     return next(err);

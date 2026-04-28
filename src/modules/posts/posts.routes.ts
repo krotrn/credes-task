@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { authMiddleware } from "../../middleware/auth.middleware";
-import { validateBody } from "../../middleware/validate.middleware";
+import { authMiddleware } from "../../middleware/auth.middleware.js";
+import { validateBody } from "../../middleware/validate.middleware.js";
 import {
   cancelPost,
   getPost,
@@ -8,8 +8,8 @@ import {
   publishPost,
   retryPost,
   schedulePost,
-} from "./posts.controller";
-import { publishSchema, scheduleSchema } from "./posts.schemas";
+} from "./posts.controller.js";
+import { publishSchema, scheduleSchema } from "./posts.schemas.js";
 
 export const postsRoutes = Router();
 
