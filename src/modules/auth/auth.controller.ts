@@ -1,12 +1,13 @@
 import { Request, Response, NextFunction } from "express";
-import { sendSuccess } from "../../lib/response";
+import { sendSuccess } from "../../lib/response.js";
 import {
+  createTelegramLinkCodeForUser,
   getMeUser,
   loginUser,
   logoutUser,
   refreshTokens,
   registerUser,
-} from "./auth.service";
+} from "./auth.service.js";
 
 export async function register(
   req: Request,
@@ -52,6 +53,19 @@ export async function getMe(req: Request, res: Response, next: NextFunction) {
   try {
     const user = await getMeUser(req.user!.id);
     return sendSuccess(res, user);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function createTelegramLinkCode(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const data = await createTelegramLinkCodeForUser(req.user!.id);
+    return sendSuccess(res, data, null, 201);
   } catch (err) {
     return next(err);
   }

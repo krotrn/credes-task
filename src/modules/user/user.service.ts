@@ -1,6 +1,6 @@
-import { prisma } from "../../config/prisma";
-import { encrypt } from "../../lib/crypto";
-import { ApiError } from "../../lib/errors";
+import { prisma } from "../../config/prisma.js";
+import { encrypt } from "../../lib/crypto.js";
+import { ApiError } from "../../lib/errors.js";
 
 export async function getProfileForUser(userId: string) {
   const user = await prisma.user.findUnique({

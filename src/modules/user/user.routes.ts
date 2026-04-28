@@ -1,11 +1,11 @@
 import { Router } from "express";
-import { authMiddleware } from "../../middleware/auth.middleware";
-import { validateBody } from "../../middleware/validate.middleware";
+import { authMiddleware } from "../../middleware/auth.middleware.js";
+import { validateBody } from "../../middleware/validate.middleware.js";
 import {
   addSocialAccountSchema,
   aiKeysSchema,
   updateProfileSchema,
-} from "./user.schemas";
+} from "./user.schemas.js";
 import {
   addSocialAccount,
   deleteSocialAccount,
@@ -13,7 +13,7 @@ import {
   listSocialAccounts,
   updateProfile,
   upsertAiKeys,
-} from "./user.controller";
+} from "./user.controller.js";
 
 export const userRoutes = Router();
 

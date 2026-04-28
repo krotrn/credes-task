@@ -1,9 +1,10 @@
 import bcrypt from "bcryptjs";
-import { prisma } from "../../config/prisma";
-import { ApiError } from "../../lib/errors";
-import { randomToken } from "../../lib/crypto";
-import { signAccessToken } from "../../lib/jwt";
-import { env } from "../../config/env";
+import { prisma } from "../../config/prisma.js";
+import { ApiError } from "../../lib/errors.js";
+import { randomToken } from "../../lib/crypto.js";
+import { signAccessToken } from "../../lib/jwt.js";
+import { env } from "../../config/env.js";
+import { redis } from "../../config/redis.js";
 
 function addDays(days: number) {
   const now = new Date();
@@ -131,4 +132,22 @@ export async function getMeUser(userId: string) {
     throw new ApiError(404, "NOT_FOUND", "User not found");
   }
   return user;
+}
+
+const TELEGRAM_LINK_TTL_SECONDS = 600;
+
+export async function createTelegramLinkCodeForUser(userId: string) {
+  const code = randomToken(6);
+  await redis.set(`bot:link:${code}`, userId, "EX", TELEGRAM_LINK_TTL_SECONDS);
+  return { code, expires_in: TELEGRAM_LINK_TTL_SECONDS };
+}
+
+export async function consumeTelegramLinkCode(code: string) {
+  const key = `bot:link:${code}`;
+  const userId = await redis.get(key);
+  if (!userId) {
+    throw new ApiError(404, "INVALID_LINK_CODE", "Link code is invalid");
+  }
+  await redis.del(key);
+  return userId;
 }

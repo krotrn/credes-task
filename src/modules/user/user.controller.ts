@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { sendSuccess } from "../../lib/response";
+import { sendSuccess } from "../../lib/response.js";
 import {
   addSocialAccountForUser,
   deleteSocialAccountForUser,
@@ -7,7 +7,7 @@ import {
   listSocialAccountsForUser,
   updateProfileForUser,
   upsertAiKeysForUser,
-} from "./user.service";
+} from "./user.service.js";
 
 export async function getProfile(
   req: Request,
@@ -67,7 +67,7 @@ export async function deleteSocialAccount(
   next: NextFunction,
 ) {
   try {
-    await deleteSocialAccountForUser(req.user!.id, req.params.id);
+    await deleteSocialAccountForUser(req.user!.id, req.params.id as string);
     return sendSuccess(res, { deleted: true });
   } catch (err) {
     return next(err);
