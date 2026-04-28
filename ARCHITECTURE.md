@@ -81,21 +81,17 @@ postly/
 │   │   ├── bot/
 │   │   │   ├── bot.ts          # Bot instance setup
 │   │   │   ├── bot.routes.ts   # Webhook handler route
-│   │   │   ├── bot.handler.ts  # Message/callback routing
-│   │   │   ├── bot.session.ts  # Redis session helpers
-│   │   │   └── steps/
-│   │   │       ├── start.step.ts
-│   │   │       ├── type.step.ts
-│   │   │       ├── platforms.step.ts
-│   │   │       ├── tone.step.ts
-│   │   │       ├── model.step.ts
-│   │   │       ├── idea.step.ts
-│   │   │       └── confirm.step.ts
+│   │   │   ├── bot.handler.ts  # State machine (all step handlers)
+│   │   │   └── bot.session.ts  # Redis session helpers
+│   │   ├── publishers/
+│   │   │   └── publishers.ts   # Twitter, LinkedIn, Instagram, Threads API calls
 │   │   └── dashboard/
 │   │       ├── dashboard.routes.ts
 │   │       └── dashboard.controller.ts
 │   ├── queue/
 │   │   ├── queue.ts            # BullMQ queue definitions
+│   │   ├── worker-helpers.ts   # Shared publish job runner
+│   │   ├── utils.ts            # Aggregate post status updater
 │   │   ├── workers/
 │   │   │   ├── twitter.worker.ts
 │   │   │   ├── linkedin.worker.ts
@@ -337,7 +333,6 @@ Response schema expected:
 | Social OAuth tokens | AES-256-CBC encrypted with `ENCRYPTION_KEY` before DB insert |
 | User AI keys | Same AES-256-CBC encryption |
 | Telegram webhook | Verify `X-Telegram-Bot-Api-Secret-Token` header |
-| Rate limiting | `express-rate-limit` on auth endpoints (bonus: per-user Redis counter) |
 
 ---
 
@@ -357,7 +352,7 @@ When a user posts to 3 platforms and Twitter fails:
 
 | Decision | Rationale |
 |---|---|
-| **Fastify over Express** | ~2× faster req/s, built-in schema validation, better TypeScript support. Defensible for a content pipeline with potential high throughput. *(Choose one and justify in README)* |
+| **Express.js** | Mature ecosystem, extensive middleware library, familiar API for rapid development. Adequate throughput for a content publishing system where the bottleneck is AI generation and platform APIs, not the framework. |
 | **Prisma over Knex** | Type-safe query builder + migration management out of box. Knex is faster for raw queries but Prisma reduces schema drift risk significantly for a team. |
 | **One job per platform** | Allows independent retry, partial success tracking, and platform-specific worker scaling. A monolithic job would retry all platforms even if only one failed. |
 | **Refresh tokens in DB** | Enables server-side invalidation on logout and account compromise. Pure stateless refresh tokens cannot be revoked. |
