@@ -1,8 +1,9 @@
 import { Bot, InlineKeyboard } from "grammy";
-import { getSession, saveSession, clearSession } from "./bot.session";
-import { generate } from "../content/content.service";
-import { publishNow } from "../posts/posts.service";
-import { prisma } from "../../config/prisma";
+import { getSession, saveSession, clearSession } from "./bot.session.js";
+import { generate } from "../content/content.service.js";
+import { publishNow } from "../posts/posts.service.js";
+import { prisma } from "../../config/prisma.js";
+import { consumeTelegramLinkCode } from "../auth/auth.service.js";
 
 const POST_TYPES = [
   { label: "Announcement", value: "announcement" },
@@ -79,12 +80,28 @@ function previewText(content: Record<string, { content: string }>) {
   return lines.join("\n");
 }
 
+async function hydrateSessionUser(chatId: number) {
+  const session = await getSession(chatId);
+  if (session.userId) {
+    return session;
+  }
+  const user = await prisma.user.findUnique({
+    where: { telegramChatId: chatId.toString() },
+    select: { id: true },
+  });
+  if (user) {
+    session.userId = user.id;
+    await saveSession(chatId, session);
+  }
+  return session;
+}
+
 export function registerBotHandlers(bot: Bot) {
   bot.command(["start", "post"], async (ctx) => {
     const chatId = ctx.chat?.id;
     if (!chatId) return;
 
-    const session = await getSession(chatId);
+    const session = await hydrateSessionUser(chatId);
     session.state = "PICKING_TYPE";
     session.platforms = [];
     session.postType = null;
@@ -94,19 +111,61 @@ export function registerBotHandlers(bot: Bot) {
     session.generatedContent = null;
 
     await saveSession(chatId, session);
-    await ctx.reply("What type of post is this?", {
+
+    let greeting = "Hey 👋 What type of post is this?";
+    if (session.userId) {
+      const user = await prisma.user.findUnique({
+        where: { id: session.userId },
+        select: { name: true },
+      });
+      if (user?.name) {
+        greeting = `Hey ${user.name} 👋 What type of post is this?`;
+      }
+    }
+
+    await ctx.reply(greeting, {
       reply_markup: typeKeyboard(),
     });
   });
 
   bot.command("help", async (ctx) => {
-    await ctx.reply("Commands: /start, /post, /status, /accounts, /help");
+    await ctx.reply(
+      "Commands: /start, /post, /link, /status, /accounts, /help",
+    );
+  });
+
+  bot.command("link", async (ctx) => {
+    const chatId = ctx.chat?.id;
+    if (!chatId) return;
+    const text = ctx.message?.text ?? "";
+    const code = text.split(" ")[1];
+    if (!code) {
+      await ctx.reply("Use /link <code> to link your account.");
+      return;
+    }
+    try {
+      const userId = await consumeTelegramLinkCode(code.trim());
+      await prisma.user.updateMany({
+        where: { telegramChatId: chatId.toString() },
+        data: { telegramChatId: null },
+      });
+      await prisma.user.update({
+        where: { id: userId },
+        data: { telegramChatId: chatId.toString() },
+      });
+      const session = await getSession(chatId);
+      session.userId = userId;
+      await saveSession(chatId, session);
+      await ctx.reply("Linked successfully. You can now use /post.");
+    } catch {
+      await ctx.reply("Link code is invalid or expired.");
+    }
   });
 
   bot.command("status", async (ctx) => {
     const chatId = ctx.chat?.id;
     if (!chatId) return;
-    const session = await getSession(chatId);
+    const session = await hydrateSessionUser(chatId);
     if (!session.userId) {
       await ctx.reply("Link your account first.");
       return;
@@ -135,7 +194,7 @@ export function registerBotHandlers(bot: Bot) {
   bot.command("accounts", async (ctx) => {
     const chatId = ctx.chat?.id;
     if (!chatId) return;
-    const session = await getSession(chatId);
+    const session = await hydrateSessionUser(chatId);
     if (!session.userId) {
       await ctx.reply("Link your account first.");
       return;
@@ -160,7 +219,7 @@ export function registerBotHandlers(bot: Bot) {
     if (!chatId) return;
 
     const data = ctx.callbackQuery.data;
-    const session = await getSession(chatId);
+    const session = await hydrateSessionUser(chatId);
 
     if (data.startsWith("type:")) {
       session.postType = data.replace("type:", "");
@@ -268,7 +327,7 @@ export function registerBotHandlers(bot: Bot) {
   bot.on("message:text", async (ctx) => {
     const chatId = ctx.chat?.id;
     if (!chatId) return;
-    const session = await getSession(chatId);
+    const session = await hydrateSessionUser(chatId);
 
     if (session.state !== "ENTERING_IDEA") {
       return;

@@ -1,6 +1,6 @@
 import { Bot } from "grammy";
-import { env } from "../../config/env";
-import { registerBotHandlers } from "./bot.handler";
+import { env } from "../../config/env.js";
+import { registerBotHandlers } from "./bot.handler.js";
 
 let bot: Bot | null = null;
 

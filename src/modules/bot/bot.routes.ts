@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { getBot } from "./bot";
-import { env } from "../../config/env";
+import { getBot } from "./bot.js";
+import { env } from "../../config/env.js";
 
 export const botRoutes = Router();
 

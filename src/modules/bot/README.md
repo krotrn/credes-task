@@ -1,4 +1,4 @@
 Bot flow notes:
 
-- This is a scaffolded Telegram flow with Redis-backed session storage.
-- User-to-account linking is not implemented yet and must be wired in.
+- Redis-backed session storage.
+- Account linking uses /api/auth/telegram/code and /link <code> inside the bot.
