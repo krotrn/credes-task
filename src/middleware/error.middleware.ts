@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import { ApiError } from "../lib/errors";
+import { ApiError } from "../lib/errors.js";
 
 export function errorMiddleware(
   err: Error,
@@ -14,7 +14,6 @@ export function errorMiddleware(
       error: { code: err.code, message: err.message },
     });
   }
-
   return res.status(500).json({
     data: null,
     meta: null,

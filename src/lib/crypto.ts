@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { env } from "../config/env";
+import { env } from "../config/env.js";
 
 const key = Buffer.from(env.ENCRYPTION_KEY, "hex");
 if (key.length !== 32) {

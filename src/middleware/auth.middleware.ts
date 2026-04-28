@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
-import { verifyAccessToken } from "../lib/jwt";
-import { ApiError } from "../lib/errors";
+import { verifyAccessToken } from "../lib/jwt.js";
+import { ApiError } from "../lib/errors.js";
 
 export function authMiddleware(
   req: Request,

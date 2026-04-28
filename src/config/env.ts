@@ -15,6 +15,7 @@ const EnvSchema = z.object({
   TELEGRAM_BOT_TOKEN: z.string(),
   TELEGRAM_WEBHOOK_SECRET: z.string(),
   APP_BASE_URL: z.string().url(),
+  INSTAGRAM_DEFAULT_IMAGE_URL: z.string().url().optional(),
   OPENAI_API_KEY: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
 });
