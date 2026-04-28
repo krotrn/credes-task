@@ -1,20 +1,30 @@
-FROM node:18-alpine AS base
+FROM node:24-alpine AS base
 WORKDIR /app
+RUN npm install -g pnpm
 
 FROM base AS deps
-COPY package.json package-lock.json* ./
-RUN npm install
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile --ignore-scripts
 
-FROM base AS build
-COPY --from=deps /app/node_modules ./node_modules
+FROM deps AS dev
+COPY . . 
+EXPOSE 3000
+CMD ["pnpm", "dev"]
+
+FROM deps AS build
 COPY . .
-RUN npm run build
+RUN pnpm build
+ENV CI=true
+RUN pnpm prune --prod
 
-FROM base AS runtime
+FROM node:24-alpine AS runtime
+WORKDIR /app
 ENV NODE_ENV=production
+
 COPY --from=build /app/dist ./dist
-COPY --from=build /app/package.json ./package.json
 COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/package.json ./package.json
+
 USER node
 EXPOSE 3000
 CMD ["node", "dist/server.js"]
