@@ -1,4 +1,4 @@
-import { prisma } from "../config/prisma";
+import { prisma } from "../config/prisma.js";
 
 export async function updatePostAggregateStatus(postId: string) {
   const rows = await prisma.platformPost.findMany({

@@ -1,5 +1,5 @@
-import { prisma } from "../config/prisma";
-import { POSTLY_BACKOFF, publishQueues, Platform } from "./queue";
+import { prisma } from "../config/prisma.js";
+import { POSTLY_BACKOFF, publishQueues, Platform } from "./queue.js";
 
 export async function dispatchScheduledPosts() {
   const due = await prisma.platformPost.findMany({

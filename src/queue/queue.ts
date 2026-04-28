@@ -1,5 +1,5 @@
 import { Queue } from "bullmq";
-import { env } from "../config/env";
+import { env } from "../config/env.js";
 
 const connection = { url: env.REDIS_URL };
 
@@ -11,4 +11,4 @@ export const publishQueues = {
 };
 
 export type Platform = keyof typeof publishQueues;
-export const POSTLY_BACKOFF = "postly-exponential";
+export const POSTLY_BACKOFF = "custom";
